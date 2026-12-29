@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orrery Sextant</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app" aria-label="Orrery Sextant viewport">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+      <div id="status-banner" class="banner" role="status" aria-live="polite" hidden></div>
+      <div id="error-overlay" class="overlay" role="alert" hidden>
+        <div class="overlay-card">
+          <h1>Initialization Error</h1>
+          <p id="error-message">Unable to start Orrery Sextant.</p>
+          <button id="error-reload" type="button">Reload</button>
+        </div>
+      </div>
+    </main>
+    <noscript>Orrery Sextant requires JavaScript and HTML5 Canvas.</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
