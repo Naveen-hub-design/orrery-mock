@@ -152,7 +152,14 @@ test("UIManager wires all screens, level selection, navigation, HUD updates, and
   const cards = doc.getElementById("level-grid").children;
   assert.equal(cards.length, 5);
 
-  // Select Level III -> Playing + HUD active
+  // Locked level III cannot be entered before unlocking
+  cards[2].click();
+  assert.equal(sm.current, GAME_STATES.LEVEL_SELECT);
+
+  // Unlock up to Level III and select it -> Playing + HUD active
+  game.progression.recordCompletion(1, 5.0);
+  game.progression.recordCompletion(2, 6.0);
+  ui.syncScreens(GAME_STATES.LEVEL_SELECT);
   cards[2].click();
   assert.equal(sm.current, GAME_STATES.PLAYING);
   assert.equal(game.state.activeLevelId, 3);

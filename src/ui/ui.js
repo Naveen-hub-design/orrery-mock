@@ -91,6 +91,9 @@ export class UIManager {
       grid.appendChild(card);
 
       this._on(card, "click", () => {
+        if (this.game.progression && !this.game.progression.isUnlocked(lvl.id)) {
+          return;
+        }
         this.game.startLevel(lvl.id);
       });
       this._levelCards.push(card);
@@ -212,8 +215,14 @@ export class UIManager {
     }
 
     for (const card of this._levelCards) {
-      const isSelected = Number(card.dataset.levelId) === levelMeta.id;
+      const id = Number(card.dataset.levelId);
+      const isSelected = id === levelMeta.id;
+      const isUnlocked = this.game.progression ? this.game.progression.isUnlocked(id) : true;
+      const isCleared = this.game.progression ? this.game.progression.isCompleted(id) : false;
       card.classList.toggle("is-selected", isSelected);
+      card.classList.toggle("is-locked", !isUnlocked);
+      card.classList.toggle("is-cleared", isCleared);
+      card.disabled = !isUnlocked;
     }
 
     this.updateHud(this.game.state);

@@ -6,6 +6,7 @@ import { AlignmentSystem } from "../game/alignment.js";
 import { ShoalSystem } from "../game/shoals.js";
 import { UnstableTileSystem } from "../game/tiles.js";
 import { CollisionSystem } from "../game/collision.js";
+import { ProgressionTracker } from "./progression.js";
 
 export class Game {
   constructor({
@@ -41,6 +42,7 @@ export class Game {
     this.shoals = new ShoalSystem();
     this.tiles = new UnstableTileSystem();
     this.collision = new CollisionSystem();
+    this.progression = new ProgressionTracker(LEVEL_METADATA.length);
 
     // Pre-allocated state object updated in place (zero per-frame allocations)
     this.state = {
@@ -59,6 +61,7 @@ export class Game {
       shoals: this.shoals,
       tiles: this.tiles,
       collision: this.collision,
+      progression: this.progression,
       restartCount: 0
     };
 
@@ -223,6 +226,7 @@ export class Game {
       this.tiles.update(dtSec, this.player, this.shoals, this.alignment);
       this.collision.resolve(dtSec, this.player, this.shoals, this.tiles, this.alignment);
       if (this.alignment.completed) {
+        this.progression.recordCompletion(this.state.activeLevelId, this.state.simTimeSec);
         this.stateMachine.transition(GAME_STATES.LEVEL_COMPLETE);
       } else if (this.collision.hasFailed) {
         this.stateMachine.transition(GAME_STATES.GAME_OVER);

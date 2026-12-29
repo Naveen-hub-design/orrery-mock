@@ -1,24 +1,20 @@
-import { LEVEL_METADATA, getLevelMeta } from "./metadata.js";
+import { LEVEL_METADATA } from "./metadata.js";
 import { LEVEL_1 } from "./level1.js";
-import { getAlignmentRule } from "../game/alignment.js";
-import { getShoalDefs } from "../game/shoals.js";
-import { getTileDefs } from "../game/tiles.js";
+import { LEVEL_2 } from "./level2.js";
+import { LEVEL_3 } from "./level3.js";
+import { LEVEL_4 } from "./level4.js";
+import { LEVEL_5 } from "./level5.js";
 
-const LEVEL_REGISTRY = new Map([[1, LEVEL_1]]);
+const LEVEL_REGISTRY = new Map([
+  [1, LEVEL_1],
+  [2, LEVEL_2],
+  [3, LEVEL_3],
+  [4, LEVEL_4],
+  [5, LEVEL_5]
+]);
 
 export function getLevelConfig(levelId) {
-  if (LEVEL_REGISTRY.has(levelId)) {
-    return LEVEL_REGISTRY.get(levelId);
-  }
-  const meta = getLevelMeta(levelId);
-  return Object.freeze({
-    ...meta,
-    playerStart: null,
-    alignment: getAlignmentRule(meta.id),
-    shoals: getShoalDefs(meta.id),
-    tiles: getTileDefs(meta.id),
-    objectiveText: meta.subtitle
-  });
+  return LEVEL_REGISTRY.get(levelId) || LEVEL_1;
 }
 
 export function getAllLevelIds() {
