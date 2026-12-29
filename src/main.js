@@ -6,6 +6,7 @@ import { InputManager } from "./core/input.js";
 import { GAME_STATES, GameStateMachine } from "./core/state.js";
 import { Renderer } from "./render/renderer.js";
 import { Game } from "./core/game.js";
+import { UIManager } from "./ui/ui.js";
 
 function setBanner(el, text) {
   if (!el) return;
@@ -63,10 +64,12 @@ async function bootstrap() {
       errorReporter
     });
 
+    const ui = new UIManager({ game, rootDocument: document });
+    game.onHudUpdate = (state) => ui.updateHud(state);
+
     game.start();
-    game.setState(GAME_STATES.PLAYING);
-    setBanner(bannerEl, `Engine ready · ${manifestSummary.loadedCount}/${manifestSummary.totalCount} assets loaded`);
-    setTimeout(() => setBanner(bannerEl, ""), 2200);
+    setBanner(bannerEl, `Ready · ${manifestSummary.loadedCount}/${manifestSummary.totalCount} assets loaded`);
+    setTimeout(() => setBanner(bannerEl, ""), 2000);
 
     // Expose safe control/inspection handle
     window.__ORRERY_ENGINE__ = {
@@ -74,9 +77,12 @@ async function bootstrap() {
       manifestSummary,
       getState: () => ({ ...game.state }),
       setState: (next) => game.setState(next),
+      startLevel: (id) => game.startLevel(id),
+      nextLevel: () => game.nextLevel(),
       restart: () => game.restart(),
       stop: () => game.stop(),
-      start: () => game.start()
+      start: () => game.start(),
+      setControlsVisible: (visible) => ui.setControlsVisible(visible)
     };
   } catch (error) {
     setBanner(bannerEl, "");

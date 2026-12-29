@@ -104,28 +104,14 @@ export class Renderer {
       }
     }
 
-    // 8. Pointer sighting reticle
-    ctx.strokeStyle = state.pointerDown ? this.palette.gold : "rgba(212, 175, 100, 0.55)";
-    ctx.lineWidth = state.pointerDown ? 2 : 1.2;
-    ctx.beginPath();
-    ctx.arc(state.pointerX, state.pointerY, state.pointerDown ? 13 : 9, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 9. Typography (instrument title + state/angle readout)
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillStyle = this.palette.textPrimary;
-    ctx.font = '600 22px Georgia, "Times New Roman", serif';
-    ctx.fillText(this.config.title, 22, 18);
-
-    const deg = ((pointerAngle * 180) / Math.PI + 360) % 360;
-    ctx.fillStyle = this.palette.textMuted;
-    ctx.font = '12px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(
-      `${this.config.phase}  ·  State: ${state.phase.toUpperCase()}  ·  Azimuth: ${deg.toFixed(1)}°  ·  FPS: ${state.fps}`,
-      22,
-      46
-    );
+    // 8. Pointer sighting reticle (active during gameplay)
+    if (state.phase === "playing") {
+      ctx.strokeStyle = state.pointerDown ? this.palette.gold : "rgba(212, 175, 100, 0.55)";
+      ctx.lineWidth = state.pointerDown ? 2 : 1.2;
+      ctx.beginPath();
+      ctx.arc(state.pointerX, state.pointerY, state.pointerDown ? 13 : 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }

@@ -8,8 +8,114 @@
   </head>
   <body>
     <main id="app" aria-label="Orrery Sextant viewport">
-      <canvas id="game-canvas" width="1280" height="720"></canvas>
+      <div id="stage">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- HUD (visible during gameplay) -->
+        <header id="hud" class="hud" aria-label="Game HUD" aria-hidden="true">
+          <div class="hud-group">
+            <span id="hud-level" class="hud-pill hud-title">I · Inner Meridian</span>
+            <span id="hud-azimuth" class="hud-pill">000.0°</span>
+            <span id="hud-time" class="hud-pill">00:00.0</span>
+          </div>
+          <div class="hud-group">
+            <button id="btn-hud-restart" class="hud-btn" type="button" title="Restart (R)">Restart</button>
+            <button id="btn-hud-pause" class="hud-btn" type="button" title="Pause (P / Esc)">Pause</button>
+          </div>
+        </header>
+
+        <!-- Main Menu -->
+        <section id="screen-menu" class="screen" aria-label="Main Menu" aria-hidden="true">
+          <div class="menu-panel">
+            <p class="eyebrow">Celestial Alignment Instrument</p>
+            <h1 class="display-title">Orrery Sextant</h1>
+            <p class="menu-subtitle">Sight the wandering worlds and lock the brass index arm onto each meridian.</p>
+            <div class="button-stack">
+              <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+              <button id="btn-levels" class="btn btn-secondary" type="button">Select Level</button>
+              <button id="btn-controls" class="btn btn-ghost" type="button">Controls</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Selection -->
+        <section id="screen-levels" class="screen" aria-label="Level Selection" aria-hidden="true">
+          <div class="panel panel-wide">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Observatory Charts</p>
+                <h2 class="section-title">Select Level</h2>
+              </div>
+              <button id="btn-levels-back" class="btn btn-ghost btn-sm" type="button">Back to Menu</button>
+            </div>
+            <div id="level-grid" class="level-grid" role="list"></div>
+          </div>
+        </section>
+
+        <!-- Controls Modal -->
+        <section id="screen-controls" class="screen screen-modal" aria-label="Controls" aria-hidden="true">
+          <div class="panel">
+            <p class="eyebrow">Instrument Guide</p>
+            <h2 class="section-title">Controls</h2>
+            <ul class="controls-list">
+              <li><span class="key-badge">Mouse</span><span>Rotate sextant index arm &amp; sight targets</span></li>
+              <li><span class="key-badge">Click</span><span>Lock sighting reticle</span></li>
+              <li><span class="key-badge">P / Esc</span><span>Pause or resume observation</span></li>
+              <li><span class="key-badge">R</span><span>Restart active level</span></li>
+            </ul>
+            <div class="button-row">
+              <button id="btn-controls-close" class="btn btn-primary" type="button">Close</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section id="screen-paused" class="screen" aria-label="Paused" aria-hidden="true">
+          <div class="panel panel-narrow">
+            <p class="eyebrow">Observation Held</p>
+            <h2 class="section-title">Paused</h2>
+            <p id="paused-level-label" class="panel-subtitle">Level I · Inner Meridian</p>
+            <div class="button-stack">
+              <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+              <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart</button>
+              <button id="btn-pause-levels" class="btn btn-ghost" type="button">Level Select</button>
+              <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Complete Overlay -->
+        <section id="screen-complete" class="screen" aria-label="Level Complete" aria-hidden="true">
+          <div class="panel panel-narrow">
+            <p class="eyebrow">Meridian Locked</p>
+            <h2 class="section-title">Alignment Complete</h2>
+            <p id="complete-summary" class="panel-subtitle">Level I cleared in 00:00.0</p>
+            <div class="button-stack">
+              <button id="btn-next-level" class="btn btn-primary" type="button">Next Level</button>
+              <button id="btn-complete-replay" class="btn btn-secondary" type="button">Replay</button>
+              <button id="btn-complete-levels" class="btn btn-ghost" type="button">Level Select</button>
+              <button id="btn-complete-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="screen-gameover" class="screen" aria-label="Observation Failed" aria-hidden="true">
+          <div class="panel panel-narrow">
+            <p class="eyebrow eyebrow-warn">Transit Missed</p>
+            <h2 class="section-title">Observation Failed</h2>
+            <p id="gameover-summary" class="panel-subtitle">Recalibrate and sight the alignment again.</p>
+            <div class="button-stack">
+              <button id="btn-retry" class="btn btn-primary" type="button">Retry</button>
+              <button id="btn-gameover-levels" class="btn btn-secondary" type="button">Level Select</button>
+              <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
       <div id="status-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
       <div id="error-overlay" class="overlay" role="alert" hidden>
         <div class="overlay-card">
           <h1>Initialization Error</h1>

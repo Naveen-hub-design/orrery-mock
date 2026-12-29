@@ -105,5 +105,5 @@ test("Renderer draws background, ring, sun, and all orbiting planets", () => {
 
   assert.equal(ctx.calls.drawImage, 3 + ORRERY_BODIES.length);
   assert.equal(ctx.calls.save, ctx.calls.restore);
-  assert.ok(ctx.calls.fillText >= 2);
+  assert.ok(ctx.calls.arc >= ORRERY_BODIES.length);
 });

@@ -1,4 +1,5 @@
 import { GAME_STATES, GameStateMachine } from "./state.js";
+import { LEVEL_METADATA } from "../levels/metadata.js";
 
 export class Game {
   constructor({
@@ -21,10 +22,12 @@ export class Game {
     this.stateMachine = stateMachine;
     this.targetWindow = targetWindow;
     this.targetDocument = targetDocument;
+    this.onHudUpdate = null;
 
     // Pre-allocated state object updated in place (zero per-frame allocations)
     this.state = {
       phase: this.stateMachine.current,
+      activeLevelId: 1,
       elapsedSec: 0,
       simTimeSec: 0,
       frameCount: 0,
@@ -69,6 +72,24 @@ export class Game {
       this._lastTimestampMs = 0;
       this._accumulatorSec = 0;
     }
+  }
+
+  selectLevel(levelId) {
+    const clamped = Math.max(1, Math.min(LEVEL_METADATA.length, Number(levelId) || 1));
+    this.state.activeLevelId = clamped;
+    return clamped;
+  }
+
+  startLevel(levelId = this.state.activeLevelId) {
+    this.selectLevel(levelId);
+    this.restart();
+  }
+
+  nextLevel() {
+    const nextId = this.state.activeLevelId < LEVEL_METADATA.length
+      ? this.state.activeLevelId + 1
+      : 1;
+    this.startLevel(nextId);
   }
 
   start() {
@@ -205,6 +226,9 @@ export class Game {
       }
 
       this.render();
+      if (typeof this.onHudUpdate === "function" && this.stateMachine.current === GAME_STATES.PLAYING) {
+        this.onHudUpdate(this.state);
+      }
       this.state.frameCount += 1;
 
       if (this.input) {
