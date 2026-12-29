@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="marsGrad" cx="38%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#e9a17a"/>
+      <stop offset="55%" stop-color="#bd5f3d"/>
+      <stop offset="100%" stop-color="#692d19"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="22" fill="url(#marsGrad)"/>
+  <ellipse cx="32" cy="18" rx="8" ry="3" fill="#f3ded2" opacity="0.5"/>
+  <circle cx="26" cy="36" r="4.5" fill="#7d361d" opacity="0.38"/>
+  <circle cx="32" cy="32" r="23.5" fill="none" stroke="#e4a27d" stroke-width="1" opacity="0.48"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="venusGrad" cx="38%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#f6e0b3"/>
+      <stop offset="55%" stop-color="#d8a866"/>
+      <stop offset="100%" stop-color="#7c5429"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="22" fill="url(#venusGrad)"/>
+  <ellipse cx="30" cy="27" rx="14" ry="4" fill="#fce8c4" opacity="0.28"/>
+  <ellipse cx="34" cy="38" rx="12" ry="3.5" fill="#9c6c38" opacity="0.28"/>
+  <circle cx="32" cy="32" r="23.5" fill="none" stroke="#f0d28b" stroke-width="1" opacity="0.5"/>
+</svg>

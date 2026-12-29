@@ -1,6 +1,14 @@
 {
   "version": 1,
-  "images": [],
+  "images": [
+    { "id": "starfield", "src": "./assets/images/starfield.svg" },
+    { "id": "sextant_ring", "src": "./assets/images/sextant_ring.svg" },
+    { "id": "sun", "src": "./assets/images/sun.svg" },
+    { "id": "planet_mercury", "src": "./assets/images/planet_mercury.svg" },
+    { "id": "planet_venus", "src": "./assets/images/planet_venus.svg" },
+    { "id": "planet_earth", "src": "./assets/images/planet_earth.svg" },
+    { "id": "planet_mars", "src": "./assets/images/planet_mars.svg" }
+  ],
   "data": [],
   "audio": []
 }

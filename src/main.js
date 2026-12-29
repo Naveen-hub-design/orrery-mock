@@ -52,7 +52,7 @@ async function bootstrap() {
       logicalHeight: APP_CONFIG.canvas.logicalHeight
     });
     const stateMachine = new GameStateMachine(GAME_STATES.LOADING);
-    const renderer = new Renderer(APP_CONFIG);
+    const renderer = new Renderer(APP_CONFIG, assets);
     const game = new Game({
       config: APP_CONFIG,
       canvasController,

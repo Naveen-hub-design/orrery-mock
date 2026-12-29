@@ -1,6 +1,6 @@
 export const APP_CONFIG = Object.freeze({
   title: "Orrery Sextant",
-  phase: "Phase 04 – Core Engine",
+  phase: "Phase 05 – Graphics & Assets",
   canvas: Object.freeze({
     logicalWidth: 1280,
     logicalHeight: 720,
@@ -18,9 +18,10 @@ export const APP_CONFIG = Object.freeze({
   palette: Object.freeze({
     background: "#070b14",
     vignetteEdge: "#04060c",
-    gridLine: "rgba(184, 146, 74, 0.14)",
-    axisLine: "rgba(184, 146, 74, 0.28)",
+    gridLine: "rgba(184, 146, 74, 0.16)",
+    axisLine: "rgba(184, 146, 74, 0.24)",
     brass: "#d4af64",
+    gold: "#f0d28b",
     textPrimary: "#eef2f7",
     textMuted: "#98a4b8"
   })
