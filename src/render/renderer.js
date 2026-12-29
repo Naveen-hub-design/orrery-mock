@@ -73,13 +73,14 @@ export class Renderer {
     ctx.lineTo(cx, cy + 320);
     ctx.stroke();
 
-    // 5. Sextant index arm aimed at current pointer
-    const pointerAngle = Math.atan2(state.pointerY - cy, state.pointerX - cx);
+    // 5. Sextant index arm driven by player state
+    const player = state.player;
+    const armAngle = player ? player.angleRad : Math.atan2(state.pointerY - cy, state.pointerX - cx);
     drawSextantIndexArm(
       ctx,
       cx,
       cy,
-      pointerAngle,
+      armAngle,
       this._armRadius,
       this.palette.brass,
       this.palette.gold
@@ -104,12 +105,26 @@ export class Renderer {
       }
     }
 
-    // 8. Pointer sighting reticle (active during gameplay)
+    // 8. Sighting reticle (active during gameplay)
     if (state.phase === "playing") {
-      ctx.strokeStyle = state.pointerDown ? this.palette.gold : "rgba(212, 175, 100, 0.55)";
-      ctx.lineWidth = state.pointerDown ? 2 : 1.2;
+      const rx = player ? player.x : state.pointerX;
+      const ry = player ? player.y : state.pointerY;
+      const isLocking = player ? player.isLocking : state.pointerDown;
+      const isFine = player ? player.isFineMode : false;
+      const reticleRadius = isLocking ? 18 : (isFine ? 11 : 14);
+
+      ctx.strokeStyle = isLocking ? this.palette.gold : "rgba(212, 175, 100, 0.72)";
+      ctx.lineWidth = isLocking ? 2.2 : 1.4;
       ctx.beginPath();
-      ctx.arc(state.pointerX, state.pointerY, state.pointerDown ? 13 : 9, 0, Math.PI * 2);
+      ctx.arc(rx, ry, reticleRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Fine-crosshair ticks inside reticle
+      ctx.beginPath();
+      ctx.moveTo(rx - 5, ry);
+      ctx.lineTo(rx + 5, ry);
+      ctx.moveTo(rx, ry - 5);
+      ctx.lineTo(rx, ry + 5);
       ctx.stroke();
     }
 

@@ -225,9 +225,13 @@ export class UIManager {
       this.elements.hudLevel.textContent = levelText;
     }
 
-    const cx = this.game.config.canvas.logicalWidth * 0.5;
-    const cy = this.game.config.canvas.logicalHeight * 0.5;
-    const deg = ((Math.atan2(state.pointerY - cy, state.pointerX - cx) * 180) / Math.PI + 360) % 360;
+    const angleRad = state.player
+      ? state.player.angleRad
+      : Math.atan2(
+          state.pointerY - this.game.config.canvas.logicalHeight * 0.5,
+          state.pointerX - this.game.config.canvas.logicalWidth * 0.5
+        );
+    const deg = ((angleRad * 180) / Math.PI + 360) % 360;
     const azimuthText = `${deg.toFixed(1).padStart(5, "0")}°`;
     if (this.elements.hudAzimuth && azimuthText !== this._lastHudAzimuth) {
       this._lastHudAzimuth = azimuthText;

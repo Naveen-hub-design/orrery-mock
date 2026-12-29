@@ -1,5 +1,6 @@
 import { GAME_STATES, GameStateMachine } from "./state.js";
 import { LEVEL_METADATA } from "../levels/metadata.js";
+import { SextantPlayer } from "../game/player.js";
 
 export class Game {
   constructor({
@@ -24,6 +25,11 @@ export class Game {
     this.targetDocument = targetDocument;
     this.onHudUpdate = null;
 
+    this.player = new SextantPlayer(
+      config.canvas.logicalWidth * 0.5,
+      config.canvas.logicalHeight * 0.5
+    );
+
     // Pre-allocated state object updated in place (zero per-frame allocations)
     this.state = {
       phase: this.stateMachine.current,
@@ -36,6 +42,7 @@ export class Game {
       pointerX: config.canvas.logicalWidth * 0.5,
       pointerY: config.canvas.logicalHeight * 0.5,
       pointerDown: false,
+      player: this.player,
       restartCount: 0
     };
 
@@ -136,6 +143,7 @@ export class Game {
     if (this.input) {
       this.input.resetAll();
     }
+    this.player.reset();
 
     if (this.stateMachine.current !== GAME_STATES.PLAYING) {
       if (this.stateMachine.canTransition(GAME_STATES.PLAYING)) {
@@ -181,6 +189,9 @@ export class Game {
 
     if (this.stateMachine.current === GAME_STATES.PLAYING) {
       this.state.simTimeSec += dtSec;
+      if (this.input) {
+        this.player.update(dtSec, this.input);
+      }
     }
   }
 
