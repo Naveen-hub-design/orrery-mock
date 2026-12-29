@@ -2,6 +2,7 @@ import { GAME_STATES, GameStateMachine } from "./state.js";
 import { LEVEL_METADATA } from "../levels/metadata.js";
 import { SextantPlayer } from "../game/player.js";
 import { AlignmentSystem } from "../game/alignment.js";
+import { ShoalSystem } from "../game/shoals.js";
 
 export class Game {
   constructor({
@@ -34,6 +35,7 @@ export class Game {
       config.canvas.logicalWidth * 0.5,
       config.canvas.logicalHeight * 0.5
     );
+    this.shoals = new ShoalSystem();
 
     // Pre-allocated state object updated in place (zero per-frame allocations)
     this.state = {
@@ -49,6 +51,7 @@ export class Game {
       pointerDown: false,
       player: this.player,
       alignment: this.alignment,
+      shoals: this.shoals,
       restartCount: 0
     };
 
@@ -151,6 +154,7 @@ export class Game {
     }
     this.player.reset();
     this.alignment.reset(this.state.activeLevelId);
+    this.shoals.reset(this.state.activeLevelId);
 
     if (this.stateMachine.current !== GAME_STATES.PLAYING) {
       if (this.stateMachine.canTransition(GAME_STATES.PLAYING)) {
@@ -200,9 +204,10 @@ export class Game {
         this.player.update(dtSec, this.input);
       }
       this.alignment.update(dtSec, this.state.simTimeSec, this.player);
+      this.shoals.update(dtSec, this.state.simTimeSec, this.player, this.alignment);
       if (this.alignment.completed) {
         this.stateMachine.transition(GAME_STATES.LEVEL_COMPLETE);
-      } else if (this.alignment.timedOut) {
+      } else if (this.alignment.timedOut || this.shoals.depleted) {
         this.stateMachine.transition(GAME_STATES.GAME_OVER);
       }
     }

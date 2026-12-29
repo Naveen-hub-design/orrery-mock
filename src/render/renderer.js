@@ -78,6 +78,37 @@ export class Renderer {
     ctx.lineTo(cx, cy + 320);
     ctx.stroke();
 
+    // 4b. Moving sea shoal obstacle arcs
+    const shoals = state.shoals;
+    if (shoals && shoals.activeCount > 0) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = 0; i < shoals.activeCount; i += 1) {
+        const s = shoals.items[i];
+        const a0 = s.angleRad - s.halfArcRad;
+        const a1 = s.angleRad + s.halfArcRad;
+
+        // Outer sea-foam rim
+        ctx.strokeStyle = s.hit
+          ? "rgba(224, 93, 93, 0.85)"
+          : "rgba(156, 217, 242, 0.36)";
+        ctx.lineWidth = s.thickness + 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s.radius, a0, a1);
+        ctx.stroke();
+
+        // Inner shoal reef body
+        ctx.strokeStyle = s.hit
+          ? "rgba(176, 56, 56, 0.72)"
+          : "rgba(38, 72, 98, 0.62)";
+        ctx.lineWidth = s.thickness - 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s.radius, a0, a1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // 5. Sextant index arm driven by player state
     const player = state.player;
     const armAngle = player ? player.angleRad : Math.atan2(state.pointerY - cy, state.pointerX - cx);

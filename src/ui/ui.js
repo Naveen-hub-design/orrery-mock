@@ -19,12 +19,14 @@ export class UIManager {
     // Dirty-checked HUD cache to avoid unnecessary DOM writes
     this._lastHudLevel = "";
     this._lastHudAzimuth = "";
+    this._lastHudHull = "";
     this._lastHudTime = "";
 
     this.elements = {
       hud: this.doc.getElementById("hud"),
       hudLevel: this.doc.getElementById("hud-level"),
       hudAzimuth: this.doc.getElementById("hud-azimuth"),
+      hudHull: this.doc.getElementById("hud-hull"),
       hudTime: this.doc.getElementById("hud-time"),
       menu: this.doc.getElementById("screen-menu"),
       levels: this.doc.getElementById("screen-levels"),
@@ -242,6 +244,13 @@ export class UIManager {
     if (this.elements.hudAzimuth && azimuthText !== this._lastHudAzimuth) {
       this._lastHudAzimuth = azimuthText;
       this.elements.hudAzimuth.textContent = azimuthText;
+    }
+
+    const hullPct = state.shoals ? Math.round(state.shoals.integrity * 100) : 100;
+    const hullText = `Hull ${hullPct}%`;
+    if (this.elements.hudHull && hullText !== this._lastHudHull) {
+      this._lastHudHull = hullText;
+      this.elements.hudHull.textContent = hullText;
     }
 
     const timeText = formatClock(state.simTimeSec);
