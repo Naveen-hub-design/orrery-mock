@@ -321,6 +321,13 @@ export class Renderer {
       ctx.moveTo(rx, ry - 5);
       ctx.lineTo(rx, ry + 5);
       ctx.stroke();
+
+      // Subtle crimson border flash when colliding with shoals or removed tile gaps
+      if (state.collision && state.collision.hitFlash > 0.01) {
+        ctx.strokeStyle = `rgba(224, 93, 93, ${(state.collision.hitFlash * 0.55).toFixed(3)})`;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, this.width - 8, this.height - 8);
+      }
     }
 
     ctx.restore();

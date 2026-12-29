@@ -1,9 +1,11 @@
 import { GAME_STATES, GameStateMachine } from "./state.js";
 import { LEVEL_METADATA } from "../levels/metadata.js";
+import { getLevelConfig } from "../levels/index.js";
 import { SextantPlayer } from "../game/player.js";
 import { AlignmentSystem } from "../game/alignment.js";
 import { ShoalSystem } from "../game/shoals.js";
 import { UnstableTileSystem } from "../game/tiles.js";
+import { CollisionSystem } from "../game/collision.js";
 
 export class Game {
   constructor({
@@ -38,6 +40,7 @@ export class Game {
     );
     this.shoals = new ShoalSystem();
     this.tiles = new UnstableTileSystem();
+    this.collision = new CollisionSystem();
 
     // Pre-allocated state object updated in place (zero per-frame allocations)
     this.state = {
@@ -55,6 +58,7 @@ export class Game {
       alignment: this.alignment,
       shoals: this.shoals,
       tiles: this.tiles,
+      collision: this.collision,
       restartCount: 0
     };
 
@@ -156,9 +160,16 @@ export class Game {
       this.input.resetAll();
     }
     this.player.reset();
+    const levelCfg = getLevelConfig(this.state.activeLevelId);
+    if (levelCfg.playerStart) {
+      this.player.angleRad = levelCfg.playerStart.angleRad;
+      this.player.radius = levelCfg.playerStart.radius;
+      this.player._syncCartesian();
+    }
     this.alignment.reset(this.state.activeLevelId);
     this.shoals.reset(this.state.activeLevelId);
     this.tiles.reset(this.state.activeLevelId);
+    this.collision.reset(this.player);
 
     if (this.stateMachine.current !== GAME_STATES.PLAYING) {
       if (this.stateMachine.canTransition(GAME_STATES.PLAYING)) {
@@ -210,9 +221,10 @@ export class Game {
       this.alignment.update(dtSec, this.state.simTimeSec, this.player);
       this.shoals.update(dtSec, this.state.simTimeSec, this.player, this.alignment);
       this.tiles.update(dtSec, this.player, this.shoals, this.alignment);
+      this.collision.resolve(dtSec, this.player, this.shoals, this.tiles, this.alignment);
       if (this.alignment.completed) {
         this.stateMachine.transition(GAME_STATES.LEVEL_COMPLETE);
-      } else if (this.alignment.timedOut || this.shoals.depleted) {
+      } else if (this.collision.hasFailed) {
         this.stateMachine.transition(GAME_STATES.GAME_OVER);
       }
     }
