@@ -54,8 +54,10 @@ export const EPICYCLE_BODIES = Object.freeze(
   })
 );
 
+const EPICYCLE_BY_ID = new Map(EPICYCLE_BODIES.map((b) => [b.id, b]));
+
 export function getEpicycleBodyById(bodyId) {
-  return EPICYCLE_BODIES.find((b) => b.id === bodyId) || EPICYCLE_BODIES[0];
+  return EPICYCLE_BY_ID.get(bodyId) || EPICYCLE_BODIES[0];
 }
 
 export function computeDeferentKinematics(body, simTimeSec) {
@@ -81,14 +83,26 @@ export function computeDeferentKinematics(body, simTimeSec) {
 
 export function computeBodyEpicycle(body, simTimeSec, centerX, centerY, target = null) {
   const safeTime = Number.isFinite(simTimeSec) ? simTimeSec : 0;
-  const deferent = computeDeferentKinematics(body, safeTime);
+  const amp = body.retroAmp || 0;
+  const freq = body.retroFreq || 0;
+
+  // Inline closed-form deferent calculation to avoid per-frame object allocations
+  let offsetRad = 0;
+  let angularVelocity = body.speedRadPerSec;
+  if (amp > 0 && freq > 0) {
+    offsetRad = (amp / freq) * (1 - Math.cos(freq * safeTime));
+    angularVelocity = body.speedRadPerSec + amp * Math.sin(freq * safeTime);
+  }
+  const deferentAngle = normalizeAngle(body.startAngleRad + safeTime * body.speedRadPerSec + offsetRad);
+  const isRetrograde = angularVelocity < -1e-4;
+
   const epiRadius = body.epicycleRadius || 0;
   const epiSpeed = body.epicycleSpeed || 0;
   const epiStart = body.epicycleStartRad || 0;
   const epiAngle = normalizeAngle(epiStart + safeTime * epiSpeed);
 
-  const pivotX = centerX + Math.cos(deferent.angleRad) * body.orbitRadius;
-  const pivotY = centerY + Math.sin(deferent.angleRad) * body.orbitRadius;
+  const pivotX = centerX + Math.cos(deferentAngle) * body.orbitRadius;
+  const pivotY = centerY + Math.sin(deferentAngle) * body.orbitRadius;
   const x = pivotX + Math.cos(epiAngle) * epiRadius;
   const y = pivotY + Math.sin(epiAngle) * epiRadius;
 
@@ -113,9 +127,9 @@ export function computeBodyEpicycle(body, simTimeSec, centerX, centerY, target =
   };
 
   out.id = body.id;
-  out.deferentAngle = deferent.angleRad;
-  out.angularVelocity = deferent.angularVelocity;
-  out.isRetrograde = deferent.isRetrograde;
+  out.deferentAngle = deferentAngle;
+  out.angularVelocity = angularVelocity;
+  out.isRetrograde = isRetrograde;
   out.epiAngle = epiAngle;
   out.pivotX = pivotX;
   out.pivotY = pivotY;

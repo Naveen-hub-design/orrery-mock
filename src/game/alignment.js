@@ -74,7 +74,7 @@ export function getBodyPosition(body, simTimeSec, centerX, centerY) {
   };
 }
 
-export function computeAlignmentMetrics(player, targetPos, rule, wasAligned = false) {
+export function computeAlignmentMetrics(player, targetPos, rule, wasAligned = false, out = null) {
   const angleDiffRad = shortestAngleDelta(player.angleRad, targetPos.angleRad);
   const angleErrorRad = Math.abs(angleDiffRad);
   const angleErrorDeg = angleErrorRad * RAD_TO_DEG;
@@ -88,15 +88,23 @@ export function computeAlignmentMetrics(player, targetPos, rule, wasAligned = fa
   const isRadialAligned = radialErrorPx <= radialTolPx;
   const isAligned = isAngleAligned && isRadialAligned;
 
-  return {
-    angleDiffRad,
-    angleErrorRad,
-    angleErrorDeg,
-    radialErrorPx,
-    isAngleAligned,
-    isRadialAligned,
-    isAligned
+  const result = out || {
+    angleDiffRad: 0,
+    angleErrorRad: 0,
+    angleErrorDeg: 0,
+    radialErrorPx: 0,
+    isAngleAligned: false,
+    isRadialAligned: false,
+    isAligned: false
   };
+  result.angleDiffRad = angleDiffRad;
+  result.angleErrorRad = angleErrorRad;
+  result.angleErrorDeg = angleErrorDeg;
+  result.radialErrorPx = radialErrorPx;
+  result.isAngleAligned = isAngleAligned;
+  result.isRadialAligned = isRadialAligned;
+  result.isAligned = isAligned;
+  return result;
 }
 
 export class AlignmentSystem {
@@ -128,6 +136,31 @@ export class AlignmentSystem {
     this.completed = false;
     this.timedOut = false;
     this.remainingSec = 0;
+
+    // Pre-allocated scratch buffers (zero per-frame allocations)
+    this._targetScratch = {
+      id: "",
+      deferentAngle: 0,
+      angularVelocity: 0,
+      isRetrograde: false,
+      epiAngle: 0,
+      pivotX: 0,
+      pivotY: 0,
+      x: 0,
+      y: 0,
+      angleRad: 0,
+      radius: 0,
+      epicycleRadius: 0
+    };
+    this._metricsScratch = {
+      angleDiffRad: 0,
+      angleErrorRad: 0,
+      angleErrorDeg: 0,
+      radialErrorPx: 0,
+      isAngleAligned: false,
+      isRadialAligned: false,
+      isAligned: false
+    };
   }
 
   reset(levelId = this.levelId) {
@@ -165,14 +198,26 @@ export class AlignmentSystem {
       }
     }
 
-    const targetPos = getBodyPosition(this.activeBody, worldTimeSec, this.centerX, this.centerY);
+    const targetPos = computeBodyEpicycle(
+      this.activeBody,
+      worldTimeSec,
+      this.centerX,
+      this.centerY,
+      this._targetScratch
+    );
     this.targetX = targetPos.x;
     this.targetY = targetPos.y;
     this.targetAngleRad = targetPos.angleRad;
     this.targetRadius = targetPos.radius;
     this.isTargetRetrograde = Boolean(targetPos.isRetrograde);
 
-    const metrics = computeAlignmentMetrics(player, targetPos, this.rule, this.isAligned);
+    const metrics = computeAlignmentMetrics(
+      player,
+      targetPos,
+      this.rule,
+      this.isAligned,
+      this._metricsScratch
+    );
     this.angleDiffRad = metrics.angleDiffRad;
     this.angleErrorDeg = metrics.angleErrorDeg;
     this.radialErrorPx = metrics.radialErrorPx;

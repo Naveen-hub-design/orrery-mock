@@ -24,7 +24,57 @@ export class Renderer {
     this._sunDiameter = 98;
     this._armRadius = 304;
     this._bodies = EPICYCLE_BODIES;
+    this._bodyIndexById = new Map(this._bodies.map((b, i) => [b.id, i]));
     this._epicycleBuffer = createEpicycleStateBuffer();
+
+    // Offscreen cache for static starfield + level tint + vignette + orbital rings
+    this._bgCacheCanvas = null;
+    this._bgCacheKey = "";
+  }
+
+  _getBackgroundCache(theme, gridColor) {
+    if (typeof document === "undefined" || typeof document.createElement !== "function") {
+      return null;
+    }
+    const bg = this.assets ? this.assets.getImage("starfield") : null;
+    const key = `${theme ? theme.id : "default"}:${bg ? "img" : "solid"}`;
+    if (this._bgCacheCanvas && this._bgCacheKey === key) {
+      return this._bgCacheCanvas;
+    }
+
+    if (!this._bgCacheCanvas) {
+      this._bgCacheCanvas = document.createElement("canvas");
+      this._bgCacheCanvas.width = this.width;
+      this._bgCacheCanvas.height = this.height;
+    }
+    const cctx = this._bgCacheCanvas.getContext("2d");
+    if (!cctx) return null;
+
+    if (bg) {
+      cctx.drawImage(bg, 0, 0, this.width, this.height);
+    } else {
+      cctx.fillStyle = this.palette.background;
+      cctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    if (theme) {
+      cctx.fillStyle = theme.tintColor;
+      cctx.fillRect(0, 0, this.width, this.height);
+      cctx.strokeStyle = theme.vignetteColor;
+      cctx.lineWidth = 44;
+      cctx.strokeRect(22, 22, this.width - 44, this.height - 44);
+    }
+
+    cctx.strokeStyle = gridColor;
+    cctx.lineWidth = 1;
+    for (let i = 0; i < this._bodies.length; i += 1) {
+      cctx.beginPath();
+      cctx.arc(this._cx, this._cy, this._bodies[i].orbitRadius, 0, Math.PI * 2);
+      cctx.stroke();
+    }
+
+    this._bgCacheKey = key;
+    return this._bgCacheCanvas;
   }
 
   _drawLevelGeometry(ctx, cx, cy, geometry, axisColor, animTime) {
@@ -100,33 +150,37 @@ export class Renderer {
 
     ctx.imageSmoothingEnabled = true;
 
-    // 1. Background starfield sprite (or solid fallback)
-    const bg = this.assets ? this.assets.getImage("starfield") : null;
-    if (bg) {
-      ctx.drawImage(bg, 0, 0, this.width, this.height);
+    // 1. Static background layer (cached offscreen per level theme)
+    const cachedBg = this._getBackgroundCache(theme, gridColor);
+    if (cachedBg) {
+      ctx.drawImage(cachedBg, 0, 0, this.width, this.height);
+      ctx.save();
     } else {
-      ctx.fillStyle = this.palette.background;
-      ctx.fillRect(0, 0, this.width, this.height);
-    }
+      const bg = this.assets ? this.assets.getImage("starfield") : null;
+      if (bg) {
+        ctx.drawImage(bg, 0, 0, this.width, this.height);
+      } else {
+        ctx.fillStyle = this.palette.background;
+        ctx.fillRect(0, 0, this.width, this.height);
+      }
 
-    ctx.save();
+      ctx.save();
 
-    // 1b. Per-level atmospheric color wash (gives each level a distinct look)
-    if (theme) {
-      ctx.fillStyle = theme.tintColor;
-      ctx.fillRect(0, 0, this.width, this.height);
-      ctx.strokeStyle = theme.vignetteColor;
-      ctx.lineWidth = 44;
-      ctx.strokeRect(22, 22, this.width - 44, this.height - 44);
-    }
+      if (theme) {
+        ctx.fillStyle = theme.tintColor;
+        ctx.fillRect(0, 0, this.width, this.height);
+        ctx.strokeStyle = theme.vignetteColor;
+        ctx.lineWidth = 44;
+        ctx.strokeRect(22, 22, this.width - 44, this.height - 44);
+      }
 
-    // 2. Concentric orbital tracks
-    ctx.strokeStyle = gridColor;
-    ctx.lineWidth = 1;
-    for (let i = 0; i < this._bodies.length; i += 1) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, this._bodies[i].orbitRadius, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < this._bodies.length; i += 1) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, this._bodies[i].orbitRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // 2b. Unstable floor sector tiles (warning -> cracking -> collapsing -> removed)
@@ -284,8 +338,8 @@ export class Renderer {
       ctx.beginPath();
       for (const id of alignment.rule.targets) {
         if (!alignment.lockedIds.has(id)) continue;
-        const idx = this._bodies.findIndex((b) => b.id === id);
-        if (idx < 0) continue;
+        const idx = this._bodyIndexById.get(id);
+        if (idx === undefined) continue;
         const kin = this._epicycleBuffer[idx];
         if (prevX === null) {
           ctx.moveTo(kin.x, kin.y);

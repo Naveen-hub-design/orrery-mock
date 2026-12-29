@@ -69,6 +69,9 @@ export class Game {
       restartCount: 0
     };
 
+    this._activeMechanics = this.state.levelConfig.mechanics || null;
+    this._orbitTempo = (this._activeMechanics && this._activeMechanics.orbitTempo) || 1.0;
+
     this._rafId = null;
     this._running = false;
     this._destroyed = false;
@@ -170,6 +173,8 @@ export class Game {
     this.player.reset();
     const levelCfg = getLevelConfig(this.state.activeLevelId);
     this.state.levelConfig = levelCfg;
+    this._activeMechanics = levelCfg.mechanics || null;
+    this._orbitTempo = (this._activeMechanics && this._activeMechanics.orbitTempo) || 1.0;
     if (levelCfg.playerStart) {
       this.player.angleRad = levelCfg.playerStart.angleRad;
       this.player.radius = levelCfg.playerStart.radius;
@@ -224,8 +229,7 @@ export class Game {
 
     if (this.stateMachine.current === GAME_STATES.PLAYING) {
       this.state.simTimeSec += dtSec;
-      const tempo = this.state.levelConfig?.mechanics?.orbitTempo || 1.0;
-      this.state.worldTimeSec += dtSec * tempo;
+      this.state.worldTimeSec += dtSec * this._orbitTempo;
       if (this.input) {
         this.player.update(dtSec, this.input);
       }
@@ -233,7 +237,7 @@ export class Game {
         dtSec,
         this.state.simTimeSec,
         this.player,
-        this.state.levelConfig?.mechanics || null,
+        this._activeMechanics,
         this.state.worldTimeSec
       );
       this.shoals.update(dtSec, this.state.worldTimeSec, this.player, this.alignment);
