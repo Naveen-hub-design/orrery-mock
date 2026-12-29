@@ -2,6 +2,8 @@ import { APP_CONFIG } from "./config.js";
 import { ErrorReporter } from "./core/errors.js";
 import { CanvasController } from "./core/canvas.js";
 import { AssetLoader } from "./core/assets.js";
+import { InputManager } from "./core/input.js";
+import { GAME_STATES, GameStateMachine } from "./core/state.js";
 import { Renderer } from "./render/renderer.js";
 import { Game } from "./core/game.js";
 
@@ -44,24 +46,37 @@ async function bootstrap() {
       }
     });
 
+    const input = new InputManager({
+      canvas,
+      logicalWidth: APP_CONFIG.canvas.logicalWidth,
+      logicalHeight: APP_CONFIG.canvas.logicalHeight
+    });
+    const stateMachine = new GameStateMachine(GAME_STATES.LOADING);
     const renderer = new Renderer(APP_CONFIG);
     const game = new Game({
       config: APP_CONFIG,
       canvasController,
       renderer,
       assets,
+      input,
+      stateMachine,
       errorReporter
     });
 
     game.start();
-    setBanner(bannerEl, `Ready · ${manifestSummary.loadedCount}/${manifestSummary.totalCount} assets loaded`);
+    game.setState(GAME_STATES.PLAYING);
+    setBanner(bannerEl, `Engine ready · ${manifestSummary.loadedCount}/${manifestSummary.totalCount} assets loaded`);
     setTimeout(() => setBanner(bannerEl, ""), 2200);
 
-    // Expose read-only reference for inspection/testing without polluting app logic
-    window.__ORRERY_FOUNDATION__ = {
+    // Expose safe control/inspection handle
+    window.__ORRERY_ENGINE__ = {
       config: APP_CONFIG,
       manifestSummary,
-      getState: () => ({ ...game.state })
+      getState: () => ({ ...game.state }),
+      setState: (next) => game.setState(next),
+      restart: () => game.restart(),
+      stop: () => game.stop(),
+      start: () => game.start()
     };
   } catch (error) {
     setBanner(bannerEl, "");

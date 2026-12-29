@@ -72,8 +72,10 @@ export class AssetLoader {
       if (!entry?.id || !entry?.src) {
         throw new Error("Each image manifest entry must define 'id' and 'src'.");
       }
-      const img = await this.imageLoader(entry.src, this.timeoutMs);
-      this.images.set(entry.id, img);
+      if (!this.images.has(entry.id)) {
+        const img = await this.imageLoader(entry.src, this.timeoutMs);
+        this.images.set(entry.id, img);
+      }
       tickProgress(entry.id);
     }
 
@@ -81,9 +83,11 @@ export class AssetLoader {
       if (!entry?.id || !entry?.src) {
         throw new Error("Each data manifest entry must define 'id' and 'src'.");
       }
-      const dataResp = await fetchWithTimeout(entry.src, this.timeoutMs, this.fetchImpl);
-      const parsed = await dataResp.json();
-      this.data.set(entry.id, parsed);
+      if (!this.data.has(entry.id)) {
+        const dataResp = await fetchWithTimeout(entry.src, this.timeoutMs, this.fetchImpl);
+        const parsed = await dataResp.json();
+        this.data.set(entry.id, parsed);
+      }
       tickProgress(entry.id);
     }
 
@@ -104,5 +108,16 @@ export class AssetLoader {
 
   getData(id) {
     return this.data.get(id) ?? null;
+  }
+
+  dispose() {
+    for (const img of this.images.values()) {
+      if (img && typeof img === "object" && "src" in img) {
+        img.src = "";
+      }
+    }
+    this.images.clear();
+    this.data.clear();
+    this.audio.clear();
   }
 }
