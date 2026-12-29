@@ -224,9 +224,10 @@ export class UIManager {
     let levelText = `${levelMeta.numeral} · ${levelMeta.name}`;
     if (state.alignment && state.alignment.rule && state.alignment.rule.targets.length > 0) {
       const targetName = state.alignment.activeTargetId.toUpperCase();
+      const retroTag = state.alignment.isTargetRetrograde ? " ↺" : "";
       const step = Math.min(state.alignment.targetIndex + 1, state.alignment.rule.targets.length);
       const total = state.alignment.rule.targets.length;
-      levelText = `${levelMeta.numeral} · ${targetName} (${step}/${total})`;
+      levelText = `${levelMeta.numeral} · ${targetName}${retroTag} (${step}/${total})`;
     }
     if (this.elements.hudLevel && levelText !== this._lastHudLevel) {
       this._lastHudLevel = levelText;

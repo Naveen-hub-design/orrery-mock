@@ -68,7 +68,9 @@ export function getBodyPosition(body, simTimeSec, centerX, centerY) {
     x: epi.x,
     y: epi.y,
     pivotX: epi.pivotX,
-    pivotY: epi.pivotY
+    pivotY: epi.pivotY,
+    angularVelocity: epi.angularVelocity,
+    isRetrograde: epi.isRetrograde
   };
 }
 
@@ -120,6 +122,7 @@ export class AlignmentSystem {
     this.isAngleAligned = false;
     this.isRadialAligned = false;
     this.isAligned = false;
+    this.isTargetRetrograde = false;
     this.lockProgress = 0;
     this.justLockedTarget = false;
     this.completed = false;
@@ -140,6 +143,7 @@ export class AlignmentSystem {
     this.isAngleAligned = false;
     this.isRadialAligned = false;
     this.isAligned = false;
+    this.isTargetRetrograde = false;
     this.lockProgress = 0;
     this.justLockedTarget = false;
     this.completed = false;
@@ -166,6 +170,7 @@ export class AlignmentSystem {
     this.targetY = targetPos.y;
     this.targetAngleRad = targetPos.angleRad;
     this.targetRadius = targetPos.radius;
+    this.isTargetRetrograde = Boolean(targetPos.isRetrograde);
 
     const metrics = computeAlignmentMetrics(player, targetPos, this.rule, this.isAligned);
     this.angleDiffRad = metrics.angleDiffRad;

@@ -1,6 +1,6 @@
 export const APP_CONFIG = Object.freeze({
   title: "Orrery Sextant",
-  phase: "Phase 10 – Moving Sea Shoals",
+  phase: "Phase 12 – Retrograde Planetary Arms",
   canvas: Object.freeze({
     logicalWidth: 1280,
     logicalHeight: 720,
