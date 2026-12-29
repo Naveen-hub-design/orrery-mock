@@ -1,5 +1,6 @@
 import { GAME_STATES } from "../core/state.js";
 import { LEVEL_METADATA, getLevelMeta } from "../levels/metadata.js";
+import { getLevelConfig } from "../levels/index.js";
 
 export function formatClock(seconds) {
   const safe = Math.max(0, Number(seconds) || 0);
@@ -73,9 +74,13 @@ export class UIManager {
       card.setAttribute("role", "listitem");
       card.dataset.levelId = String(lvl.id);
 
+      const cfg = getLevelConfig(lvl.id);
       const numeral = this.doc.createElement("span");
       numeral.className = "level-numeral";
       numeral.textContent = lvl.numeral;
+      if (cfg.theme && cfg.theme.accentColor && numeral.style) {
+        numeral.style.color = cfg.theme.accentColor;
+      }
 
       const name = this.doc.createElement("span");
       name.className = "level-name";
@@ -83,7 +88,7 @@ export class UIManager {
 
       const subtitle = this.doc.createElement("span");
       subtitle.className = "level-subtitle";
-      subtitle.textContent = lvl.subtitle;
+      subtitle.textContent = cfg.objectiveText || lvl.subtitle;
 
       card.appendChild(numeral);
       card.appendChild(name);
@@ -269,7 +274,10 @@ export class UIManager {
       this.elements.hudHull.textContent = hullText;
     }
 
-    const timeText = formatClock(state.simTimeSec);
+    const hasLimit = Boolean(state.alignment && state.alignment.rule && state.alignment.rule.timeLimitSec > 0);
+    const timeText = hasLimit
+      ? `-${formatClock(state.alignment.remainingSec)}`
+      : formatClock(state.simTimeSec);
     if (this.elements.hudTime && timeText !== this._lastHudTime) {
       this._lastHudTime = timeText;
       this.elements.hudTime.textContent = timeText;

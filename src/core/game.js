@@ -50,8 +50,10 @@ export class Game {
     this.state = {
       phase: this.stateMachine.current,
       activeLevelId: 1,
+      levelConfig: getLevelConfig(1),
       elapsedSec: 0,
       simTimeSec: 0,
+      worldTimeSec: 0,
       frameCount: 0,
       fps: 0,
       visibilityPaused: false,
@@ -151,6 +153,7 @@ export class Game {
 
     this.state.elapsedSec = 0;
     this.state.simTimeSec = 0;
+    this.state.worldTimeSec = 0;
     this.state.frameCount = 0;
     this.state.fps = 0;
     this.state.visibilityPaused = false;
@@ -166,6 +169,7 @@ export class Game {
     }
     this.player.reset();
     const levelCfg = getLevelConfig(this.state.activeLevelId);
+    this.state.levelConfig = levelCfg;
     if (levelCfg.playerStart) {
       this.player.angleRad = levelCfg.playerStart.angleRad;
       this.player.radius = levelCfg.playerStart.radius;
@@ -220,11 +224,19 @@ export class Game {
 
     if (this.stateMachine.current === GAME_STATES.PLAYING) {
       this.state.simTimeSec += dtSec;
+      const tempo = this.state.levelConfig?.mechanics?.orbitTempo || 1.0;
+      this.state.worldTimeSec += dtSec * tempo;
       if (this.input) {
         this.player.update(dtSec, this.input);
       }
-      this.alignment.update(dtSec, this.state.simTimeSec, this.player);
-      this.shoals.update(dtSec, this.state.simTimeSec, this.player, this.alignment);
+      this.alignment.update(
+        dtSec,
+        this.state.simTimeSec,
+        this.player,
+        this.state.levelConfig?.mechanics || null,
+        this.state.worldTimeSec
+      );
+      this.shoals.update(dtSec, this.state.worldTimeSec, this.player, this.alignment);
       this.tiles.update(dtSec, this.player, this.shoals, this.alignment);
       this.collision.resolve(dtSec, this.player, this.shoals, this.tiles, this.alignment);
       if (this.alignment.justLockedTarget && !this.alignment.completed) {

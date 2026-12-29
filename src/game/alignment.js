@@ -25,10 +25,10 @@ export const ALIGNMENT_RULES = Object.freeze({
     timeLimitSec: 0
   }),
   3: Object.freeze({
-    targets: Object.freeze(["earth"]),
+    targets: Object.freeze(["venus", "earth"]),
     angleToleranceDeg: 5.0,
     radialTolerancePx: 20,
-    holdDurationSec: 0.9,
+    holdDurationSec: 0.78,
     decayRate: 1.05,
     timeLimitSec: 0
   }),
@@ -151,7 +151,7 @@ export class AlignmentSystem {
     this.remainingSec = this.rule.timeLimitSec || 0;
   }
 
-  update(dtSec, simTimeSec, player) {
+  update(dtSec, simTimeSec, player, mechanics = null, worldTimeSec = simTimeSec) {
     this.justLockedTarget = false;
     if (this.completed || this.timedOut || !player || dtSec <= 0) {
       return;
@@ -165,7 +165,7 @@ export class AlignmentSystem {
       }
     }
 
-    const targetPos = getBodyPosition(this.activeBody, simTimeSec, this.centerX, this.centerY);
+    const targetPos = getBodyPosition(this.activeBody, worldTimeSec, this.centerX, this.centerY);
     this.targetX = targetPos.x;
     this.targetY = targetPos.y;
     this.targetAngleRad = targetPos.angleRad;
@@ -180,9 +180,13 @@ export class AlignmentSystem {
     this.isRadialAligned = metrics.isRadialAligned;
     this.isAligned = metrics.isAligned;
 
-    // Holding lock (Space/click) fills progress; passive alignment also prevents abrupt loss
+    // Holding lock (Space/click) fills progress; retrograde boost accelerates lock when active
     if (this.isAligned && player.isLocking) {
-      this.lockProgress = Math.min(1, this.lockProgress + dtSec / this.rule.holdDurationSec);
+      const retroBoost =
+        this.isTargetRetrograde && mechanics && mechanics.retrogradeLockBoost
+          ? mechanics.retrogradeLockBoost
+          : 1.0;
+      this.lockProgress = Math.min(1, this.lockProgress + (dtSec * retroBoost) / this.rule.holdDurationSec);
     } else if (this.lockProgress > 0) {
       const decayFactor = this.isAligned ? 0.25 : 1.0;
       this.lockProgress = Math.max(0, this.lockProgress - dtSec * this.rule.decayRate * decayFactor);
@@ -198,7 +202,7 @@ export class AlignmentSystem {
         this.targetIndex += 1;
         this.activeTargetId = this.rule.targets[this.targetIndex];
         this.activeBody = getBodyById(this.activeTargetId);
-        const nextPos = getBodyPosition(this.activeBody, simTimeSec, this.centerX, this.centerY);
+        const nextPos = getBodyPosition(this.activeBody, worldTimeSec, this.centerX, this.centerY);
         this.targetX = nextPos.x;
         this.targetY = nextPos.y;
         this.targetAngleRad = nextPos.angleRad;

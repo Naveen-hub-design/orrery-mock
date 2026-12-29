@@ -39,6 +39,15 @@ function createTestGame() {
 test("all 5 levels have valid configs and safe starting positions clear of hazards", () => {
   const ids = getAllLevelIds();
   assert.deepEqual(ids, [1, 2, 3, 4, 5]);
+  const themes = new Set();
+  const geometries = new Set();
+  for (const id of ids) {
+    const cfg = getLevelConfig(id);
+    themes.add(cfg.theme.id);
+    geometries.add(cfg.theme.geometry);
+  }
+  assert.equal(themes.size, 5, "All 5 levels must have unique visual themes");
+  assert.equal(geometries.size, 5, "All 5 levels must have unique chart geometries");
 
   const game = createTestGame();
   game.start();
@@ -85,8 +94,9 @@ test("all 5 levels are completable in sequence with automatic unlocking and best
     assert.equal(game.state.phase, GAME_STATES.PLAYING);
 
     for (let step = 0; step < 600 && game.state.phase === GAME_STATES.PLAYING; step += 1) {
-      const nextTime = game.state.simTimeSec + dt;
-      const pos = getBodyPosition(game.alignment.activeBody, nextTime, 640, 360);
+      const tempo = game.state.levelConfig?.mechanics?.orbitTempo || 1.0;
+      const nextWorldTime = game.state.worldTimeSec + dt * tempo;
+      const pos = getBodyPosition(game.alignment.activeBody, nextWorldTime, 640, 360);
       game.player.angleRad = pos.angleRad;
       game.player.radius = pos.radius;
       game.player.isLocking = true;
