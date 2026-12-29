@@ -1,5 +1,8 @@
-import { ORRERY_BODIES } from "../render/sprites.js";
-import { normalizeAngle, shortestAngleDelta } from "./player.js";
+import { shortestAngleDelta } from "./player.js";
+import {
+  getEpicycleBodyById,
+  computeBodyEpicycle
+} from "./epicycles.js";
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -50,7 +53,7 @@ export const ALIGNMENT_RULES = Object.freeze({
 const HYSTERESIS_FACTOR = 1.18;
 
 export function getBodyById(bodyId) {
-  return ORRERY_BODIES.find((b) => b.id === bodyId) || ORRERY_BODIES[0];
+  return getEpicycleBodyById(bodyId);
 }
 
 export function getAlignmentRule(levelId) {
@@ -58,12 +61,14 @@ export function getAlignmentRule(levelId) {
 }
 
 export function getBodyPosition(body, simTimeSec, centerX, centerY) {
-  const angleRad = normalizeAngle(body.startAngleRad + simTimeSec * body.speedRadPerSec);
+  const epi = computeBodyEpicycle(body, simTimeSec, centerX, centerY);
   return {
-    angleRad,
-    radius: body.orbitRadius,
-    x: centerX + Math.cos(angleRad) * body.orbitRadius,
-    y: centerY + Math.sin(angleRad) * body.orbitRadius
+    angleRad: epi.angleRad,
+    radius: epi.radius,
+    x: epi.x,
+    y: epi.y,
+    pivotX: epi.pivotX,
+    pivotY: epi.pivotY
   };
 }
 

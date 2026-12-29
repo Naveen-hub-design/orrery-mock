@@ -1,9 +1,13 @@
 import {
-  ORRERY_BODIES,
   drawSpriteCentered,
   drawFallbackBody,
   drawSextantIndexArm
 } from "./sprites.js";
+import {
+  EPICYCLE_BODIES,
+  createEpicycleStateBuffer,
+  computeEpicycles
+} from "../game/epicycles.js";
 
 export class Renderer {
   constructor(config, assets = null) {
@@ -13,13 +17,14 @@ export class Renderer {
     this.height = config.canvas.logicalHeight;
     this.palette = config.palette;
 
-    // Precomputed static layout constants (zero per-frame allocations)
+    // Precomputed static layout constants & reusable kinematic buffer (zero per-frame allocations)
     this._cx = this.width * 0.5;
     this._cy = this.height * 0.5;
     this._ringDiameter = 640;
     this._sunDiameter = 98;
     this._armRadius = 304;
-    this._bodies = ORRERY_BODIES;
+    this._bodies = EPICYCLE_BODIES;
+    this._epicycleBuffer = createEpicycleStateBuffer();
   }
 
   render(ctx, state) {
@@ -92,33 +97,62 @@ export class Renderer {
       drawFallbackBody(ctx, cx, cy, 56, this.palette.gold);
     }
 
-    // 7. Orbiting planet sprites + alignment beacon / locked markers
+    // 7. Compute synchronized epicycle positions & draw deferent/epicycle brass arms + planets
+    computeEpicycles(animTime, cx, cy, this._epicycleBuffer);
     const alignment = state.alignment;
+
     for (let i = 0; i < this._bodies.length; i += 1) {
       const body = this._bodies[i];
-      const angle = body.startAngleRad + animTime * body.speedRadPerSec;
-      const bx = cx + Math.cos(angle) * body.orbitRadius;
-      const by = cy + Math.sin(angle) * body.orbitRadius;
+      const kin = this._epicycleBuffer[i];
       const sprite = this.assets ? this.assets.getImage(body.spriteId) : null;
+
+      // Deferent strut (Sun center -> epicycle pivot)
+      ctx.strokeStyle = "rgba(212, 175, 100, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(kin.pivotX, kin.pivotY);
+      ctx.stroke();
+
+      // Epicycle guide circle centered at deferent pivot
+      ctx.strokeStyle = "rgba(212, 175, 100, 0.26)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(kin.pivotX, kin.pivotY, kin.epicycleRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Epicycle arm (pivot -> planet)
+      ctx.strokeStyle = "rgba(240, 210, 139, 0.62)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(kin.pivotX, kin.pivotY);
+      ctx.lineTo(kin.x, kin.y);
+      ctx.stroke();
+
+      // Brass pivot pin
+      ctx.fillStyle = this.palette.brass;
+      ctx.beginPath();
+      ctx.arc(kin.pivotX, kin.pivotY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
 
       if (state.phase === "playing" && alignment) {
         if (alignment.activeTargetId === body.id && !alignment.completed) {
           ctx.strokeStyle = alignment.isAligned ? this.palette.gold : "rgba(212, 175, 100, 0.55)";
           ctx.lineWidth = alignment.isAligned ? 2.2 : 1.3;
           ctx.beginPath();
-          ctx.arc(bx, by, body.diameter * 0.5 + 10 + Math.sin(animTime * 4) * 2, 0, Math.PI * 2);
+          ctx.arc(kin.x, kin.y, body.diameter * 0.5 + 10 + Math.sin(animTime * 4) * 2, 0, Math.PI * 2);
           ctx.stroke();
         } else if (alignment.lockedIds.has(body.id)) {
           ctx.strokeStyle = "rgba(125, 211, 168, 0.78)";
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(bx, by, body.diameter * 0.5 + 7, 0, Math.PI * 2);
+          ctx.arc(kin.x, kin.y, body.diameter * 0.5 + 7, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
 
-      if (!drawSpriteCentered(ctx, sprite, bx, by, body.diameter, body.diameter, 0)) {
-        drawFallbackBody(ctx, bx, by, body.diameter, body.fallbackColor);
+      if (!drawSpriteCentered(ctx, sprite, kin.x, kin.y, body.diameter, body.diameter, 0)) {
+        drawFallbackBody(ctx, kin.x, kin.y, body.diameter, body.fallbackColor);
       }
     }
 
