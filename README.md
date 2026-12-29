@@ -55,6 +55,12 @@ npm run check   # Syntax-check all JavaScript modules
 npm test        # Run all unit, integration, level, and stress tests
 ```
 
+## Performance Notes
+
+- **Offscreen background caching:** Starfield, level tint, vignette, and static orbital tracks are rasterized once per level theme and blitted via a single `drawImage()` call.
+- **Zero-allocation hot path:** Epicycle kinematics, alignment metrics, sea shoals, and unstable floor tiles reuse pre-allocated buffers inside the fixed `60 Hz` timestep loop.
+- **O(1) lookups:** Planetary body metadata and indices use precomputed `Map` instances rather than repeated array scans.
+
 ## Project Structure
 
 ```text
