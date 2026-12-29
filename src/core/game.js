@@ -1,6 +1,7 @@
 import { GAME_STATES, GameStateMachine } from "./state.js";
 import { LEVEL_METADATA } from "../levels/metadata.js";
 import { SextantPlayer } from "../game/player.js";
+import { AlignmentSystem } from "../game/alignment.js";
 
 export class Game {
   constructor({
@@ -29,6 +30,10 @@ export class Game {
       config.canvas.logicalWidth * 0.5,
       config.canvas.logicalHeight * 0.5
     );
+    this.alignment = new AlignmentSystem(
+      config.canvas.logicalWidth * 0.5,
+      config.canvas.logicalHeight * 0.5
+    );
 
     // Pre-allocated state object updated in place (zero per-frame allocations)
     this.state = {
@@ -43,6 +48,7 @@ export class Game {
       pointerY: config.canvas.logicalHeight * 0.5,
       pointerDown: false,
       player: this.player,
+      alignment: this.alignment,
       restartCount: 0
     };
 
@@ -144,6 +150,7 @@ export class Game {
       this.input.resetAll();
     }
     this.player.reset();
+    this.alignment.reset(this.state.activeLevelId);
 
     if (this.stateMachine.current !== GAME_STATES.PLAYING) {
       if (this.stateMachine.canTransition(GAME_STATES.PLAYING)) {
@@ -191,6 +198,12 @@ export class Game {
       this.state.simTimeSec += dtSec;
       if (this.input) {
         this.player.update(dtSec, this.input);
+      }
+      this.alignment.update(dtSec, this.state.simTimeSec, this.player);
+      if (this.alignment.completed) {
+        this.stateMachine.transition(GAME_STATES.LEVEL_COMPLETE);
+      } else if (this.alignment.timedOut) {
+        this.stateMachine.transition(GAME_STATES.GAME_OVER);
       }
     }
   }

@@ -219,7 +219,13 @@ export class UIManager {
 
   updateHud(state) {
     const levelMeta = getLevelMeta(state.activeLevelId);
-    const levelText = `${levelMeta.numeral} · ${levelMeta.name}`;
+    let levelText = `${levelMeta.numeral} · ${levelMeta.name}`;
+    if (state.alignment && state.alignment.rule && state.alignment.rule.targets.length > 0) {
+      const targetName = state.alignment.activeTargetId.toUpperCase();
+      const step = Math.min(state.alignment.targetIndex + 1, state.alignment.rule.targets.length);
+      const total = state.alignment.rule.targets.length;
+      levelText = `${levelMeta.numeral} · ${targetName} (${step}/${total})`;
+    }
     if (this.elements.hudLevel && levelText !== this._lastHudLevel) {
       this._lastHudLevel = levelText;
       this.elements.hudLevel.textContent = levelText;
