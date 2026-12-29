@@ -30,13 +30,13 @@ Sight the orbiting planets at the tips of their brass epicycle arms, anticipate 
 
 Levels unlock sequentially as you complete each alignment, with best clear times persisted in `localStorage`.
 
-| Level | Name | Target(s) | Angle Tol. | Hold Time | Shoals | Unstable Tiles | Notes |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **I** | Inner Meridian | Mercury | `±7.0°` | `0.65 s` | 1 | 2 | Steady prograde intro |
-| **II** | Morning Star | Venus | `±5.8°` | `0.80 s` | 2 | 3 | Introduces smooth retrograde (`↺`) |
-| **III** | Vernal Arc | Earth | `±5.0°` | `0.90 s` | 2 | 4 | Counter-drifting shoals & retrograde |
-| **IV** | Red Opposition | Mars | `±4.4°` | `1.00 s` | 3 | 5 | Outer-ring precision retrograde |
-| **V** | Grand Conjunction | Mercury → Venus → Earth → Mars | `±4.8°` | `0.70 s` each | 4 | 6 | `90 s` transit time limit |
+| Level | Name | Theme & Geometry | Target(s) | Tempo | Angle Tol. | Hold Time | Shoals | Unstable Tiles | Notes |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **I** | Inner Meridian | Solar Amber · Meridian | Mercury | `0.90×` | `±7.0°` | `0.65 s` | 1 | 2 | Steady prograde intro |
+| **II** | Morning Star | Twilight Rose · Crescent | Venus | `1.00×` | `±5.8°` | `0.80 s` | 2 | 3 | `2×` lock speed in retrograde (`↺`) |
+| **III** | Vernal Arc | Emerald · Astrolabe | Venus → Earth | `1.10×` | `±5.0°` | `0.78 s` each | 2 | 4 | Cross-ring transit |
+| **IV** | Red Opposition | Crimson · Storm Radar | Mars | `1.38×` | `±4.4°` | `1.00 s` | 3 | 5 | High-tempo outer ring storm |
+| **V** | Grand Conjunction | Astral Violet · Zodiac | Mercury → Venus → Earth → Mars | `1.22×` | `±4.8°` | `0.70 s` each | 4 | 6 | Constellation beams, `1.5×` retro boost, `90 s` limit |
 
 ## Running Locally
 
