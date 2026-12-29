@@ -125,6 +125,12 @@ export class UIManager {
     });
 
     // HUD buttons
+    const muteBtn = byId("btn-hud-mute");
+    this._on(muteBtn, "click", () => {
+      if (!this.game.audio) return;
+      const muted = this.game.audio.toggleMute();
+      muteBtn.textContent = muted ? "Sound Off" : "Sound On";
+    });
     this._on(byId("btn-hud-pause"), "click", () => {
       if (this.game.stateMachine.current === GAME_STATES.PLAYING) {
         this.game.setState(GAME_STATES.PAUSED);

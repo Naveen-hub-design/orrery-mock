@@ -7,6 +7,7 @@ import { ShoalSystem } from "../game/shoals.js";
 import { UnstableTileSystem } from "../game/tiles.js";
 import { CollisionSystem } from "../game/collision.js";
 import { ProgressionTracker } from "./progression.js";
+import { AudioSystem } from "./audio.js";
 
 export class Game {
   constructor({
@@ -43,6 +44,7 @@ export class Game {
     this.tiles = new UnstableTileSystem();
     this.collision = new CollisionSystem();
     this.progression = new ProgressionTracker(LEVEL_METADATA.length);
+    this.audio = new AudioSystem();
 
     // Pre-allocated state object updated in place (zero per-frame allocations)
     this.state = {
@@ -225,10 +227,18 @@ export class Game {
       this.shoals.update(dtSec, this.state.simTimeSec, this.player, this.alignment);
       this.tiles.update(dtSec, this.player, this.shoals, this.alignment);
       this.collision.resolve(dtSec, this.player, this.shoals, this.tiles, this.alignment);
+      if (this.alignment.justLockedTarget && !this.alignment.completed) {
+        this.audio.playTargetLocked();
+      }
+      if (this.collision.isShoalHit || this.collision.isGapHit) {
+        this.audio.playHazardHit();
+      }
       if (this.alignment.completed) {
+        this.audio.playLevelComplete();
         this.progression.recordCompletion(this.state.activeLevelId, this.state.simTimeSec);
         this.stateMachine.transition(GAME_STATES.LEVEL_COMPLETE);
       } else if (this.collision.hasFailed) {
+        this.audio.playGameOver();
         this.stateMachine.transition(GAME_STATES.GAME_OVER);
       }
     }
@@ -309,6 +319,9 @@ export class Game {
     }
     if (this.assets && typeof this.assets.dispose === "function") {
       this.assets.dispose();
+    }
+    if (this.audio && typeof this.audio.destroy === "function") {
+      this.audio.destroy();
     }
     this.canvasController.destroy();
   }
